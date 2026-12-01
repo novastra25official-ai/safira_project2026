@@ -1,157 +1,202 @@
 import streamlit as st
 import pandas as pd
-import math
-from pathlib import Path
+import numpy as np
+import altair as alt
 
-# Set the title and favicon that appear in the Browser's tab bar.
 st.set_page_config(
-    page_title='GDP dashboard',
-    page_icon=':earth_americas:', # This is an emoji shortcode. Could be a URL too.
+    page_title="DPPH Calculator",
+    page_icon="🧪",
+    layout="wide"
 )
-st.title("Project LPK Safira 2026")
-st.header("Kalkulator DPPH")
-st.write("Selamat datang di aplikasi kami")
-nama = st.text_input("Masukkan nama Anda")
 
-if st.button("Tampilkan"):
-    st.success(f"Selamat datang, {nama}!")
-# -----------------------------------------------------------------------------
-# Declare some useful functions.
+st.title("🧪 DPPH Antioxidant Calculator")
+st.header("Project Safira 2026")
+st.write("Praktik Logika dan Pemrograman Komputer")
 
-@st.cache_data
-def get_gdp_data():
-    """Grab GDP data from a CSV file.
+st.divider()
 
-    This uses caching to avoid having to read the file every time. If we were
-    reading from an HTTP endpoint instead of a file, it's a good idea to set
-    a maximum age to the cache with the TTL argument: @st.cache_data(ttl='1d')
-    """
+st.sidebar.header("Identitas Sampel")
 
-    # Instead of a CSV on disk, you could read from an HTTP endpoint here too.
-    DATA_FILENAME = Path(__file__).parent/'data/gdp_data.csv'
-    raw_gdp_df = pd.read_csv(DATA_FILENAME)
+sampel = st.sidebar.text_input(
+    "Nama sampel",
+    "Ekstrak daun iler"
+)
 
-    MIN_YEAR = 1960
-    MAX_YEAR = 2022
+pelarut = st.sidebar.selectbox(
+    "Jenis pelarut",
+    ["Etanol", "Etil asetat", "n-Heksana", "Lainnya"]
+)
 
-    # The data above has columns like:
-    # - Country Name
-    # - Country Code
-    # - [Stuff I don't care about]
-    # - GDP for 1960
-    # - GDP for 1961
-    # - GDP for 1962
-    # - ...
-    # - GDP for 2022
-    #
-    # ...but I want this instead:
-    # - Country Name
-    # - Country Code
-    # - Year
-    # - GDP
-    #
-    # So let's pivot all those year-columns into two: Year and GDP
-    gdp_df = raw_gdp_df.melt(
-        ['Country Code'],
-        [str(x) for x in range(MIN_YEAR, MAX_YEAR + 1)],
-        'Year',
-        'GDP',
-    )
+st.header("1. Input Data Penelitian")
 
-    # Convert years from string to integers
-    gdp_df['Year'] = pd.to_numeric(gdp_df['Year'])
+kontrol = st.number_input(
+    "Absorbansi kontrol DPPH",
+    min_value=0.0001,
+    value=0.8000,
+    format="%.4f"
+)
 
-    return gdp_df
+st.caption("Data awal berikut hanya contoh simulasi. Silakan ubah.")
 
-gdp_df = get_gdp_data()
+data = pd.DataFrame({
+    "Konsentrasi (ppm)": [20.0, 40.0, 60.0, 80.0, 100.0],
+    "Absorbansi 1": [0.64, 0.48, 0.32, 0.16, 0.08],
+    "Absorbansi 2": [0.65, 0.49, 0.33, 0.17, 0.09],
+    "Absorbansi 3": [0.63, 0.47, 0.31, 0.15, 0.07],
+    "Blanko sampel": [0.0] * 5
+})
 
-# -----------------------------------------------------------------------------
-# Draw the actual page
+df = st.data_editor(
+    data,
+    num_rows="dynamic",
+    use_container_width=True
+)
 
-# Set the title that appears at the top of the page.
-'''
-# :earth_americas: GDP dashboard
+st.header("2. Persentase Inhibisi")
 
-Browse GDP data from the [World Bank Open Data](https://data.worldbank.org/) website. As you'll
-notice, the data only goes to 2022 right now, and datapoints for certain years are often missing.
-But it's otherwise a great (and did I mention _free_?) source of data.
-'''
+st.latex(
+    r"\%I=\frac{A_k-A_s}{A_k}\times100"
+)
 
-# Add some spacing
-''
-''
-
-min_value = gdp_df['Year'].min()
-max_value = gdp_df['Year'].max()
-
-from_year, to_year = st.slider(
-    'Which years are you interested in?',
-    min_value=min_value,
-    max_value=max_value,
-    value=[min_value, max_value])
-
-countries = gdp_df['Country Code'].unique()
-
-if not len(countries):
-    st.warning("Select at least one country")
-
-selected_countries = st.multiselect(
-    'Which countries would you like to view?',
-    countries,
-    ['DEU', 'FRA', 'GBR', 'BRA', 'MEX', 'JPN'])
-
-''
-''
-''
-
-# Filter the data
-filtered_gdp_df = gdp_df[
-    (gdp_df['Country Code'].isin(selected_countries))
-    & (gdp_df['Year'] <= to_year)
-    & (from_year <= gdp_df['Year'])
+kolom = [
+    "Konsentrasi (ppm)",
+    "Absorbansi 1",
+    "Absorbansi 2",
+    "Absorbansi 3",
+    "Blanko sampel"
 ]
 
-st.header('GDP over time', divider='gray')
+df = df[kolom].apply(pd.to_numeric, errors="coerce")
 
-''
+if df.isna().any().any():
+    st.error("Lengkapi seluruh data numerik.")
+    st.stop()
 
-st.line_chart(
-    filtered_gdp_df,
-    x='Year',
-    y='GDP',
-    color='Country Code',
+if (df < 0).any().any():
+    st.error("Data tidak boleh bernilai negatif.")
+    st.stop()
+
+df["Rata-rata Absorbansi"] = df[
+    ["Absorbansi 1", "Absorbansi 2", "Absorbansi 3"]
+].mean(axis=1)
+
+df["Absorbansi Terkoreksi"] = (
+    df["Rata-rata Absorbansi"] - df["Blanko sampel"]
 )
 
-''
-''
+df["Inhibisi (%)"] = (
+    (kontrol - df["Absorbansi Terkoreksi"])
+    / kontrol
+) * 100
 
+st.dataframe(
+    df.round(4),
+    use_container_width=True
+)
 
-first_year = gdp_df[gdp_df['Year'] == from_year]
-last_year = gdp_df[gdp_df['Year'] == to_year]
+if ((df["Inhibisi (%)"] < 0) |
+    (df["Inhibisi (%)"] > 100)).any():
+    st.warning("Inhibisi di luar 0-100%. Periksa pengukuran.")
 
-st.header(f'GDP in {to_year}', divider='gray')
+st.header("3. Regresi Linear dan IC50")
 
-''
+x = df["Konsentrasi (ppm)"].to_numpy()
+y = df["Inhibisi (%)"].to_numpy()
 
-cols = st.columns(4)
+if len(np.unique(x)) < 3:
+    st.error("Masukkan minimal tiga konsentrasi berbeda.")
+    st.stop()
 
-for i, country in enumerate(selected_countries):
-    col = cols[i % len(cols)]
+m, b = np.polyfit(x, y, 1)
 
-    with col:
-        first_gdp = first_year[first_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-        last_gdp = last_year[last_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
+prediksi = m * x + b
 
-        if math.isnan(first_gdp):
-            growth = 'n/a'
-            delta_color = 'off'
-        else:
-            growth = f'{last_gdp / first_gdp:,.2f}x'
-            delta_color = 'normal'
+ss_res = np.sum((y - prediksi) ** 2)
+ss_tot = np.sum((y - np.mean(y)) ** 2)
 
-        st.metric(
-            label=f'{country} GDP',
-            value=f'{last_gdp:,.0f}B',
-            delta=growth,
-            delta_color=delta_color
-        )
+r2 = 1 - ss_res / ss_tot if ss_tot > 0 else np.nan
+
+st.latex(r"y=mx+b")
+st.write(f"Persamaan regresi: y = {m:.4f}x {b:+.4f}")
+st.latex(r"IC_{50}=\frac{50-b}{m}")
+
+c1, c2, c3 = st.columns(3)
+
+c1.metric("Slope", f"{m:.4f}")
+c2.metric("Intercept", f"{b:.4f}")
+c3.metric("R²", f"{r2:.4f}")
+
+ic50 = (50 - b) / m if m > 0 else np.nan
+
+valid = (
+    m > 0
+    and np.isfinite(ic50)
+    and min(y) <= 50 <= max(y)
+    and min(x) <= ic50 <= max(x)
+)
+
+if valid:
+    st.success(f"Estimasi IC50 = {ic50:.2f} ppm")
+else:
+    st.warning(
+        "IC50 belum dapat dilaporkan secara layak. "
+        "Periksa tren dan rentang inhibisi 50%."
+    )
+
+st.header("4. Grafik Aktivitas Antioksidan")
+
+grafik_data = pd.DataFrame({
+    "Konsentrasi": x,
+    "Inhibisi": y,
+    "Regresi": prediksi
+}).sort_values("Konsentrasi")
+
+titik = alt.Chart(grafik_data).mark_circle(
+    size=90,
+    color="blue"
+).encode(
+    x=alt.X("Konsentrasi:Q", title="Konsentrasi (ppm)"),
+    y=alt.Y("Inhibisi:Q", title="Inhibisi (%)"),
+    tooltip=["Konsentrasi", "Inhibisi"]
+)
+
+garis = alt.Chart(grafik_data).mark_line(
+    color="green"
+).encode(
+    x="Konsentrasi:Q",
+    y="Regresi:Q"
+)
+
+batas = alt.Chart(
+    pd.DataFrame({"Batas": [50]})
+).mark_rule(
+    color="red",
+    strokeDash=[5, 5]
+).encode(y="Batas:Q")
+
+st.altair_chart(
+    titik + garis + batas,
+    use_container_width=True
+)
+
+st.header("5. Unduh Hasil Analisis")
+
+df["Nama Sampel"] = sampel
+df["Pelarut"] = pelarut
+df["Slope"] = m
+df["Intercept"] = b
+df["R2"] = r2
+df["IC50 (ppm)"] = ic50 if valid else np.nan
+
+st.download_button(
+    "Download Hasil DPPH (CSV)",
+    df.to_csv(index=False).encode("utf-8-sig"),
+    file_name="hasil_analisis_dpph.csv",
+    mime="text/csv"
+)
+
+st.divider()
+
+st.caption(
+    "DPPH Antioxidant Calculator | Project Safira 2026"
+)
