@@ -8,8 +8,8 @@ st.set_page_config(
     page_title='GDP dashboard',
     page_icon=':earth_americas:', # This is an emoji shortcode. Could be a URL too.
 )
-st.title("Project Safira 2026")
-st.header("Praktik Logika dan Pemrograman Komputer")
+st.title("Project LPK Safira 2026")
+st.header("Kalkulator DPPH")
 st.write("Selamat datang di aplikasi kami")
 nama = st.text_input("Masukkan nama Anda")
 
