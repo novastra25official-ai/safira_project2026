@@ -1,4 +1,6 @@
 import streamlit as st
+from textwrap import dedent
+import re
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
@@ -20,7 +22,13 @@ st.set_page_config(
 # PREMIUM WEBSITE DESIGN
 # ==========================================
 
-st.markdown("""
+def clean_html(value):
+    # HTML only: strip indentation and blank lines to prevent Markdown code blocks.
+    return "".join(line.strip() + " " for line in value.splitlines()).strip()
+
+
+
+st.markdown(clean_html("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -58,7 +66,7 @@ h1, h2, h3 {
 }
 
 .hero {
-    padding: 55px 40px;
+    padding: clamp(20px, 4vw, 42px);
     border-radius: 25px;
     background: linear-gradient(
         120deg, #102A43, #115E59, #102235
@@ -68,7 +76,7 @@ h1, h2, h3 {
 }
 
 .hero h1 {
-    font-size: 48px;
+    font-size: clamp(28px, 4vw, 46px);
     font-weight: 800;
     margin-bottom: 10px;
 }
@@ -94,7 +102,7 @@ h1, h2, h3 {
     padding: 25px;
     border: 1px solid #294154;
     border-radius: 18px;
-    min-height: 210px;
+    min-height: 180px;
     margin-bottom: 15px;
 }
 
@@ -139,21 +147,32 @@ footer {
     padding-bottom: 2rem;
     max-width: 1400px;
 }
+
+[data-testid="stSidebar"] { width: 290px; }
+.hero { overflow-wrap: anywhere; }
+.hero h1 { line-height: 1.15; }
+@media (max-width: 700px) {
+  .block-container { padding-left: 1rem; padding-right: 1rem; }
+  .hero { padding: 22px 18px; border-radius: 16px; }
+  .feature-card { min-height: auto; }
+  [data-testid="stMetric"] { padding: 12px; }
+}
 </style>
-""", unsafe_allow_html=True)
+"""), unsafe_allow_html=True)
 
 # ==========================================
 # SIDEBAR NAVIGATION
 # ==========================================
 
-st.sidebar.markdown("""
+brand = st.sidebar.empty()
+brand.markdown(clean_html("""
 <h1 style="color:#5EEAD4;font-size:32px;">
 🧬 ANTIOX LAB
 </h1>
 <p style="color:#94A3B8;">
 Scientific Research Platform
 </p>
-""", unsafe_allow_html=True)
+"""), unsafe_allow_html=True)
 
 st.sidebar.divider()
 bahasa = st.sidebar.selectbox(
@@ -165,6 +184,8 @@ indo = bahasa == "Bahasa Indonesia"
 
 def tr(en, idn):
     return idn if indo else en
+
+brand.markdown(clean_html(f'''<h1 style="font-size:28px">🧬 ANTIOX LAB</h1><p style="color:#94A3B8">{tr("Scientific Research Platform", "Platform Penelitian Ilmiah")}</p>'''), unsafe_allow_html=True)
 
 
 # Display labels only; exported template headers remain stable.
@@ -180,8 +201,11 @@ terjemahan = {
     "🧪 DPPH Analysis": "🧪 Analisis DPPH",
     "🔬 FRAP Analysis": "🔬 Analisis FRAP",
     "📚 Methodology": "📚 Metodologi",
-    "👩‍🔬 About Project": "👩‍🔬 Tentang Project"
+    "👩‍🔬 About Project": "👩‍🔬 Tentang Proyek"
 }
+
+def navigate(page):
+    st.session_state["navigation"] = page
 
 menu = st.sidebar.radio(
     "RUANG PENELITIAN" if indo else "RESEARCH WORKSPACE",
@@ -195,7 +219,7 @@ st.sidebar.divider()
 
 st.sidebar.caption(tr('SYSTEM STATUS', 'STATUS SISTEM'))
 st.sidebar.success(tr('● Platform Online', '● Platform Aktif'))
-st.sidebar.caption("VERSION 3.0")
+st.sidebar.caption("VERSION 3.1")
 st.sidebar.caption("Safira Research Project 2026")
 
 # ==========================================
@@ -204,7 +228,7 @@ st.sidebar.caption("Safira Research Project 2026")
 
 if menu == "🏠 Home":
 
-    st.markdown(f"""
+    st.markdown(clean_html(f"""
     <div class="hero">
         <span class="tag">
         {"PLATFORM PENELITIAN ILMIAH" if indo else "SCIENTIFIC RESEARCH PLATFORM"}
@@ -219,16 +243,16 @@ if menu == "🏠 Home":
         </p>
 
         <p>
-        {"Data Akurat • Analisis Cerdas • Penelitian Ilmiah" if indo else "Precision Data • Smart Analysis • Scientific Research"}
+        {"Pengolahan Data • Analisis • Penelitian Ilmiah" if indo else "Data Processing • Analysis • Scientific Research"}
         </p>
     </div>
-    """, unsafe_allow_html=True)
+    """), unsafe_allow_html=True)
 
 
     a, b, c = st.columns(3)
     a.metric("Metode Analisis" if indo else "Analytical Methods", "02")
-    b.metric("Alat Penelitian" if indo else "Research Tools", "05")
-    c.metric("Versi Platform" if indo else "Platform Version", "3.0")
+    b.metric("Halaman" if indo else "Pages", "05")
+    c.metric("Versi Platform" if indo else "Platform Version", "3.1")
 
 
     st.subheader(tr('Explore Research Tools', 'Jelajahi Alat Penelitian'))
@@ -236,13 +260,18 @@ if menu == "🏠 Home":
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.markdown(tr('\n        <div class="feature-card">\n        <h3>🧪 DPPH Analysis</h3>\n        <p>Calculate radical scavenging activity,\n        percentage inhibition, regression,\n        and IC50 values.</p>\n        </div>\n        ', '\n        <div class="feature-card">\n        <h3>🧪 Analisis DPPH</h3>\n        <p>Hitung aktivitas penangkapan radikal, persentase inhibisi, regresi, dan IC50.</p>\n        </div>\n        '), unsafe_allow_html=True)
+        st.markdown(clean_html(tr('\n        <div class="feature-card">\n        <h3>🧪 DPPH Analysis</h3>\n        <p>Calculate radical scavenging activity,\n        percentage inhibition, regression,\n        and IC50 values.</p>\n        </div>\n        ', '\n        <div class="feature-card">\n        <h3>🧪 Analisis DPPH</h3>\n        <p>Hitung aktivitas penangkapan radikal, persentase inhibisi, regresi, dan IC50.</p>\n        </div>\n        ')), unsafe_allow_html=True)
 
     with col2:
-        st.markdown(tr('\n        <div class="feature-card">\n        <h3>🔬 FRAP Analysis</h3>\n        <p>Evaluate ferric reducing antioxidant\n        power using standard calibration\n        and absorbance measurements.</p>\n        </div>\n        ', '\n        <div class="feature-card">\n        <h3>🔬 Analisis FRAP</h3>\n        <p>Evaluasi daya reduksi antioksidan melalui kalibrasi standar dan pengukuran absorbansi.</p>\n        </div>\n        '), unsafe_allow_html=True)
+        st.markdown(clean_html(tr('\n        <div class="feature-card">\n        <h3>🔬 FRAP Analysis</h3>\n        <p>Evaluate ferric reducing antioxidant\n        power using standard calibration\n        and absorbance measurements.</p>\n        </div>\n        ', '\n        <div class="feature-card">\n        <h3>🔬 Analisis FRAP</h3>\n        <p>Evaluasi daya reduksi antioksidan melalui kalibrasi standar dan pengukuran absorbansi.</p>\n        </div>\n        ')), unsafe_allow_html=True)
 
     with col3:
-        st.markdown(tr('\n        <div class="feature-card">\n        <h3>📊 Research Reports</h3>\n        <p>Generate interactive graphs,\n        statistical calculations, and\n        downloadable research data.</p>\n        </div>\n        ', '\n        <div class="feature-card">\n        <h3>📊 Laporan Penelitian</h3>\n        <p>Buat grafik interaktif, perhitungan statistik, dan unduh data penelitian.</p>\n        </div>\n        '), unsafe_allow_html=True)
+        st.markdown(clean_html(tr('\n        <div class="feature-card">\n        <h3>📊 Research Reports</h3>\n        <p>Generate interactive graphs,\n        statistical calculations, and\n        downloadable research data.</p>\n        </div>\n        ', '\n        <div class="feature-card">\n        <h3>📊 Laporan Penelitian</h3>\n        <p>Buat grafik interaktif, perhitungan statistik, dan unduh data penelitian.</p>\n        </div>\n        ')), unsafe_allow_html=True)
+
+    nav1, nav2, nav3 = st.columns(3)
+    nav1.button(tr("Open DPPH", "Buka DPPH"), key="home_dpph", on_click=navigate, args=("🧪 DPPH Analysis",))
+    nav2.button(tr("Open FRAP", "Buka FRAP"), key="home_frap", on_click=navigate, args=("🔬 FRAP Analysis",))
+    nav3.button(tr("View methodology", "Lihat metodologi"), key="home_method", on_click=navigate, args=("📚 Methodology",))
 
     st.info(
         tr('Select an analytical method from the navigation menu to begin your research.', 'Pilih metode analisis dari menu navigasi untuk memulai penelitian.')
@@ -254,7 +283,7 @@ if menu == "🏠 Home":
 
 elif menu == "🧪 DPPH Analysis":
 
-    st.markdown(tr('\n    <div class="hero">\n    <span class="tag">METHOD 01 / DPPH</span>\n    <h1>DPPH Antioxidant Analysis</h1>\n    <p>Free Radical Scavenging Activity Calculator</p>\n    </div>\n    ', '\n    <div class="hero">\n    <span class="tag">METODE 01 / DPPH</span>\n    <h1>Analisis Antioksidan DPPH</h1>\n    <p>Kalkulator Aktivitas Penangkapan Radikal Bebas</p>\n    </div>\n    '), unsafe_allow_html=True)
+    st.markdown(clean_html(tr('\n    <div class="hero">\n    <span class="tag">METHOD 01 / DPPH</span>\n    <h1>DPPH Antioxidant Analysis</h1>\n    <p>Free Radical Scavenging Activity Calculator</p>\n    </div>\n    ', '\n    <div class="hero">\n    <span class="tag">METODE 01 / DPPH</span>\n    <h1>Analisis Antioksidan DPPH</h1>\n    <p>Kalkulator Aktivitas Penangkapan Radikal Bebas</p>\n    </div>\n    ')), unsafe_allow_html=True)
 
     tab1, tab2, tab3 = st.tabs([
         tr('01 — Sample Data', '01 — Data Sampel'),
@@ -628,7 +657,7 @@ elif menu == "🧪 DPPH Analysis":
 
 elif menu == "🔬 FRAP Analysis":
 
-    st.markdown(tr('\n    <div class="hero">\n    <span class="tag">METHOD 02 / FRAP</span>\n    <h1>FRAP Antioxidant Analysis</h1>\n    <p>Ferric Reducing Antioxidant Power</p>\n    </div>\n    ', '\n    <div class="hero">\n    <span class="tag">METODE 02 / FRAP</span>\n    <h1>Analisis Antioksidan FRAP</h1>\n    <p>Daya Reduksi Besi oleh Antioksidan</p>\n    </div>\n    '), unsafe_allow_html=True)
+    st.markdown(clean_html(tr('\n    <div class="hero">\n    <span class="tag">METHOD 02 / FRAP</span>\n    <h1>FRAP Antioxidant Analysis</h1>\n    <p>Ferric Reducing Antioxidant Power</p>\n    </div>\n    ', '\n    <div class="hero">\n    <span class="tag">METODE 02 / FRAP</span>\n    <h1>Analisis Antioksidan FRAP</h1>\n    <p>Daya Reduksi Besi oleh Antioksidan</p>\n    </div>\n    ')), unsafe_allow_html=True)
 
     st.subheader(tr('Standard Calibration Curve', 'Kurva Kalibrasi Standar'))
 
@@ -807,7 +836,7 @@ elif menu == "📚 Methodology":
         r"\%I=\frac{A_c-(A_s-A_b)}{A_c}\times100"
     )
 
-    st.markdown(tr('\n    - Ac: Control absorbance\n    - As: Sample absorbance\n    - Ab: Sample blank absorbance\n    - IC50: Concentration producing 50% inhibition\n    ', '\n    - Ac: Absorbansi kontrol\n    - As: Absorbansi sampel\n    - Ab: Absorbansi blanko sampel\n    - IC50: Konsentrasi yang menghasilkan inhibisi 50%\n    '))
+    st.markdown(dedent(tr('\n    - Ac: Control absorbance\n    - As: Sample absorbance\n    - Ab: Sample blank absorbance\n    - IC50: Concentration producing 50% inhibition\n    ', '\n    - Ac: Absorbansi kontrol\n    - As: Absorbansi sampel\n    - Ab: Absorbansi blanko sampel\n    - IC50: Konsentrasi yang menghasilkan inhibisi 50%\n    ')))
 
     st.latex(r"y=mx+b")
     st.latex(r"IC_{50}=\frac{50-b}{m}")
@@ -828,7 +857,7 @@ elif menu == "📚 Methodology":
 
     st.header(tr('03. Scientific References', '03. Referensi Ilmiah'))
 
-    st.markdown("""
+    st.markdown(dedent("""
     **DPPH**
 
     Brand-Williams, W., Cuvelier, M. E.,
@@ -844,7 +873,7 @@ elif menu == "📚 Methodology":
     as a measure of antioxidant power:
     The FRAP assay.
     *Analytical Biochemistry, 239*(1), 70–76.
-    """)
+    """))
 
     st.warning(
         tr('Research results require experimental validation and appropriate model selection.', 'Hasil penelitian memerlukan validasi eksperimental dan pemilihan model yang sesuai.')
@@ -856,14 +885,14 @@ elif menu == "📚 Methodology":
 
 elif menu == "👩‍🔬 About Project":
 
-    st.markdown(tr('\n    <div class="hero">\n    <span class="tag">RESEARCH & INNOVATION</span>\n    <h1>About ANTIOX LAB</h1>\n    <p>Bridging Chemistry and Digital Technology.</p>\n    </div>\n    ', '\n    <div class="hero">\n    <span class="tag">PENELITIAN & INOVASI</span>\n    <h1>Tentang ANTIOX LAB</h1>\n    <p>Menghubungkan Kimia dan Teknologi Digital.</p>\n    </div>\n    '), unsafe_allow_html=True)
+    st.markdown(clean_html(tr('\n    <div class="hero">\n    <span class="tag">RESEARCH & INNOVATION</span>\n    <h1>About ANTIOX LAB</h1>\n    <p>Bridging Chemistry and Digital Technology.</p>\n    </div>\n    ', '\n    <div class="hero">\n    <span class="tag">PENELITIAN & INOVASI</span>\n    <h1>Tentang ANTIOX LAB</h1>\n    <p>Menghubungkan Kimia dan Teknologi Digital.</p>\n    </div>\n    ')), unsafe_allow_html=True)
 
-    st.subheader(tr('Project Developer', 'Pengembang Project'))
+    st.subheader(tr('Project Developer', 'Pengembang Proyek'))
 
-    st.markdown(tr('\n    **Safira Research Project 2026**\n\n    Praktik Logika dan Pemrograman Komputer\n\n    Chemistry and Natural Products Research\n\n    **Technology Stack**\n\n    Python • Streamlit • NumPy • Pandas • Plotly\n\n    **Project Objective**\n\n    Developing a digital platform to simplify\n    antioxidant research calculations, visualization,\n    and scientific data processing.\n    ', '\n    **Safira Research Project 2026**\n\n    Praktik Logika dan Pemrograman Komputer\n\n    Penelitian Kimia dan Bahan Alam\n\n    **Teknologi yang Digunakan**\n\n    Python • Streamlit • NumPy • Pandas • Plotly\n\n    **Tujuan Project**\n\n    Mengembangkan platform digital untuk memudahkan perhitungan, visualisasi, dan pengolahan data penelitian antioksidan.\n    '))
+    st.markdown(dedent(tr('\n    **Safira Research Project 2026**\n\n    Praktik Logika dan Pemrograman Komputer\n\n    Chemistry and Natural Products Research\n\n    **Technology Stack**\n\n    Python • Streamlit • NumPy • Pandas • Plotly\n\n    **Project Objective**\n\n    Developing a digital platform to simplify\n    antioxidant research calculations, visualization,\n    and scientific data processing.\n    ', '\n    **Safira Research Project 2026**\n\n    Praktik Logika dan Pemrograman Komputer\n\n    Penelitian Kimia dan Bahan Alam\n\n    **Teknologi yang Digunakan**\n\n    Python • Streamlit • NumPy • Pandas • Plotly\n\n    **Tujuan Proyek**\n\n    Mengembangkan platform digital untuk memudahkan perhitungan, visualisasi, dan pengolahan data penelitian antioksidan.\n    ')))
 
 # ==========================================
 # FOOTER
 # ==========================================
 
-st.markdown(tr('\n<div class="footer">\n    <strong>ANTIOX LAB</strong><br>\n    Advanced Antioxidant Research Platform<br><br>\n    © 2026 Safira Research Project\n    | Scientific Computing | Version 3.0\n</div>\n', '\n<div class="footer">\n    <strong>ANTIOX LAB</strong><br>\n    Platform Penelitian Antioksidan<br><br>\n    © 2026 Safira Research Project\n    | Scientific Computing | Version 3.0\n</div>\n'), unsafe_allow_html=True)
+st.markdown(clean_html(tr('\n<div class="footer">\n    <strong>ANTIOX LAB</strong><br>\n    Advanced Antioxidant Research Platform<br><br>\n    © 2026 Safira Research Project\n    | Scientific Computing | Version 3.1\n</div>\n', '\n<div class="footer">\n    <strong>ANTIOX LAB</strong><br>\n    Platform Penelitian Antioksidan<br><br>\n    © 2026 Safira Research Project\n    | Scientific Computing | Version 3.1\n</div>\n')), unsafe_allow_html=True)
