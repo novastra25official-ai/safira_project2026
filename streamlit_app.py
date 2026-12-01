@@ -11,7 +11,10 @@ st.set_page_config(
 st.title("Project Safira 2026")
 st.header("Praktik Logika dan Pemrograman Komputer")
 st.write("Selamat datang di aplikasi kami")
+nama = st.text_input("Masukkan nama Anda")
 
+if st.button("Tampilkan"):
+    st.success(f"Selamat datang, {nama}!")
 # -----------------------------------------------------------------------------
 # Declare some useful functions.
 
