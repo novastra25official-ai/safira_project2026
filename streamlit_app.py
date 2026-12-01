@@ -215,9 +215,10 @@ if menu == "🏠 Home":
     """, unsafe_allow_html=True)
 
 
-    a.metric("Analytical Methods", "02")
-    b.metric("Research Tools", "05")
-    c.metric("Platform Version", "2.0")
+       a.metric("Metode Analisis" if indo else "Analytical Methods", "02")
+    b.metric("Alat Penelitian" if indo else "Research Tools", "05")
+    c.metric("Versi Platform" if indo else "Platform Version", "2.0")
+
 
     st.subheader("Explore Research Tools")
 
