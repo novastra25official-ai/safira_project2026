@@ -166,16 +166,20 @@ indo = bahasa == "Bahasa Indonesia"
 st.sidebar.divider()
 
 
+terjemahan = {
+    "🏠 Home": "🏠 Beranda",
+    "🧪 DPPH Analysis": "🧪 Analisis DPPH",
+    "🔬 FRAP Analysis": "🔬 Analisis FRAP",
+    "📚 Methodology": "📚 Metodologi",
+    "👩‍🔬 About Project": "👩‍🔬 Tentang Project"
+}
+
 menu = st.sidebar.radio(
-    "RESEARCH WORKSPACE",
-    [
-        "🏠 Home",
-        "🧪 DPPH Analysis",
-        "🔬 FRAP Analysis",
-        "📚 Methodology",
-        "👩‍🔬 About Project"
-    ]
+    "RUANG PENELITIAN" if indo else "RESEARCH WORKSPACE",
+    list(terjemahan.keys()),
+    format_func=lambda x: terjemahan[x] if indo else x
 )
+
 
 st.sidebar.divider()
 
