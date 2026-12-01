@@ -194,20 +194,26 @@ st.sidebar.caption("Safira Research Project 2026")
 
 if menu == "🏠 Home":
 
-    st.markdown("""
+        st.markdown(f"""
     <div class="hero">
-        <span class="tag">SCIENTIFIC RESEARCH PLATFORM</span>
-        <h1>Discover the Power<br>of Antioxidants.</h1>
+        <span class="tag">
+        {"PLATFORM PENELITIAN ILMIAH" if indo else "SCIENTIFIC RESEARCH PLATFORM"}
+        </span>
+
+        <h1>
+        {"Jelajahi Kekuatan Antioksidan." if indo else "Discover the Power of Antioxidants."}
+        </h1>
+
         <p>
-        Advanced antioxidant activity analysis
-        for chemistry, natural products,
-        and laboratory research.
+        {"Platform analisis aktivitas antioksidan untuk penelitian kimia, bahan alam, dan laboratorium." if indo else "Advanced antioxidant activity analysis for chemistry, natural products, and laboratory research."}
         </p>
-        <p>Precision Data • Smart Analysis • Scientific Research</p>
+
+        <p>
+        {"Data Akurat • Analisis Cerdas • Penelitian Ilmiah" if indo else "Precision Data • Smart Analysis • Scientific Research"}
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
-    a, b, c = st.columns(3)
 
     a.metric("Analytical Methods", "02")
     b.metric("Research Tools", "05")
