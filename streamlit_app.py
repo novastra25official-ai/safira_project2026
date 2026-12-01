@@ -163,6 +163,15 @@ bahasa = st.sidebar.selectbox(
 
 indo = bahasa == "Bahasa Indonesia"
 
+def tr(en, idn):
+    return idn if indo else en
+
+
+# Display labels only; exported template headers remain stable.
+COLUMN_ID = {"Concentration (ppm)": "Konsentrasi (ppm)", "Absorbance 1": "Absorbansi 1", "Absorbance 2": "Absorbansi 2", "Absorbance 3": "Absorbansi 3", "Sample Blank": "Blanko sampel", "Mean Absorbance": "Rata-rata absorbansi", "SD Absorbance": "SD absorbansi", "Corrected Absorbance": "Absorbansi terkoreksi", "Inhibition (%)": "Inhibisi (%)", "SD Inhibition (%)": "SD inhibisi (%)", "Concentration": "Konsentrasi", "Absorbance": "Absorbansi", "Parameter": "Parameter", "Value": "Nilai"}
+def labels(df):
+    return {k: tr(k, COLUMN_ID.get(k, k)) for k in df.columns}
+
 st.sidebar.divider()
 
 
@@ -177,15 +186,16 @@ terjemahan = {
 menu = st.sidebar.radio(
     "RUANG PENELITIAN" if indo else "RESEARCH WORKSPACE",
     list(terjemahan.keys()),
-    format_func=lambda x: terjemahan[x] if indo else x
+    format_func=lambda x: terjemahan[x] if indo else x,
+    key="navigation"
 )
 
 
 st.sidebar.divider()
 
-st.sidebar.caption("SYSTEM STATUS")
-st.sidebar.success("● Platform Online")
-st.sidebar.caption("VERSION 2.0")
+st.sidebar.caption(tr('SYSTEM STATUS', 'STATUS SISTEM'))
+st.sidebar.success(tr('● Platform Online', '● Platform Aktif'))
+st.sidebar.caption("VERSION 3.0")
 st.sidebar.caption("Safira Research Project 2026")
 
 # ==========================================
@@ -194,7 +204,7 @@ st.sidebar.caption("Safira Research Project 2026")
 
 if menu == "🏠 Home":
 
-        st.markdown(f"""
+    st.markdown(f"""
     <div class="hero">
         <span class="tag">
         {"PLATFORM PENELITIAN ILMIAH" if indo else "SCIENTIFIC RESEARCH PLATFORM"}
@@ -215,48 +225,27 @@ if menu == "🏠 Home":
     """, unsafe_allow_html=True)
 
 
-       a.metric("Metode Analisis" if indo else "Analytical Methods", "02")
+    a, b, c = st.columns(3)
+    a.metric("Metode Analisis" if indo else "Analytical Methods", "02")
     b.metric("Alat Penelitian" if indo else "Research Tools", "05")
-    c.metric("Versi Platform" if indo else "Platform Version", "2.0")
+    c.metric("Versi Platform" if indo else "Platform Version", "3.0")
 
 
-    st.subheader("Explore Research Tools")
+    st.subheader(tr('Explore Research Tools', 'Jelajahi Alat Penelitian'))
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.markdown("""
-        <div class="feature-card">
-        <h3>🧪 DPPH Analysis</h3>
-        <p>Calculate radical scavenging activity,
-        percentage inhibition, regression,
-        and IC50 values.</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(tr('\n        <div class="feature-card">\n        <h3>🧪 DPPH Analysis</h3>\n        <p>Calculate radical scavenging activity,\n        percentage inhibition, regression,\n        and IC50 values.</p>\n        </div>\n        ', '\n        <div class="feature-card">\n        <h3>🧪 Analisis DPPH</h3>\n        <p>Hitung aktivitas penangkapan radikal, persentase inhibisi, regresi, dan IC50.</p>\n        </div>\n        '), unsafe_allow_html=True)
 
     with col2:
-        st.markdown("""
-        <div class="feature-card">
-        <h3>🔬 FRAP Analysis</h3>
-        <p>Evaluate ferric reducing antioxidant
-        power using standard calibration
-        and absorbance measurements.</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(tr('\n        <div class="feature-card">\n        <h3>🔬 FRAP Analysis</h3>\n        <p>Evaluate ferric reducing antioxidant\n        power using standard calibration\n        and absorbance measurements.</p>\n        </div>\n        ', '\n        <div class="feature-card">\n        <h3>🔬 Analisis FRAP</h3>\n        <p>Evaluasi daya reduksi antioksidan melalui kalibrasi standar dan pengukuran absorbansi.</p>\n        </div>\n        '), unsafe_allow_html=True)
 
     with col3:
-        st.markdown("""
-        <div class="feature-card">
-        <h3>📊 Research Reports</h3>
-        <p>Generate interactive graphs,
-        statistical calculations, and
-        downloadable research data.</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(tr('\n        <div class="feature-card">\n        <h3>📊 Research Reports</h3>\n        <p>Generate interactive graphs,\n        statistical calculations, and\n        downloadable research data.</p>\n        </div>\n        ', '\n        <div class="feature-card">\n        <h3>📊 Laporan Penelitian</h3>\n        <p>Buat grafik interaktif, perhitungan statistik, dan unduh data penelitian.</p>\n        </div>\n        '), unsafe_allow_html=True)
 
     st.info(
-        "Select an analytical method from the "
-        "navigation menu to begin your research."
+        tr('Select an analytical method from the navigation menu to begin your research.', 'Pilih metode analisis dari menu navigasi untuk memulai penelitian.')
     )
 
 # ==========================================
@@ -265,34 +254,28 @@ if menu == "🏠 Home":
 
 elif menu == "🧪 DPPH Analysis":
 
-    st.markdown("""
-    <div class="hero">
-    <span class="tag">METHOD 01 / DPPH</span>
-    <h1>DPPH Antioxidant Analysis</h1>
-    <p>Free Radical Scavenging Activity Calculator</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(tr('\n    <div class="hero">\n    <span class="tag">METHOD 01 / DPPH</span>\n    <h1>DPPH Antioxidant Analysis</h1>\n    <p>Free Radical Scavenging Activity Calculator</p>\n    </div>\n    ', '\n    <div class="hero">\n    <span class="tag">METODE 01 / DPPH</span>\n    <h1>Analisis Antioksidan DPPH</h1>\n    <p>Kalkulator Aktivitas Penangkapan Radikal Bebas</p>\n    </div>\n    '), unsafe_allow_html=True)
 
     tab1, tab2, tab3 = st.tabs([
-        "01 — Sample Data",
-        "02 — Analysis Results",
-        "03 — Export Report"
+        tr('01 — Sample Data', '01 — Data Sampel'),
+        tr('02 — Analysis Results', '02 — Hasil Analisis'),
+        tr('03 — Export Report', '03 — Ekspor Laporan')
     ])
 
     with tab1:
 
-        st.subheader("Sample Information")
+        st.subheader(tr('Sample Information', 'Informasi Sampel'))
 
         c1, c2 = st.columns(2)
 
         with c1:
             sampel = st.text_input(
-                "Sample name",
+                tr('Sample name', 'Nama sampel'),
                 "Ekstrak daun iler"
             )
 
             pelarut = st.selectbox(
-                "Extraction solvent",
+                tr('Extraction solvent', 'Pelarut ekstraksi'),
                 [
                     "Etanol",
                     "Etil asetat",
@@ -305,22 +288,21 @@ elif menu == "🧪 DPPH Analysis":
         with c2:
 
             peneliti = st.text_input(
-                "Researcher name",
+                tr('Researcher name', 'Nama peneliti'),
                 "Safira"
             )
 
             kontrol = st.number_input(
-                "DPPH control absorbance",
+                tr('DPPH control absorbance', 'Absorbansi kontrol DPPH'),
                 min_value=0.0001,
                 value=0.8000,
                 format="%.4f"
             )
 
-        st.subheader("Experimental Data")
+        st.subheader(tr('Experimental Data', 'Data Percobaan'))
 
         st.caption(
-            "Default values are simulated data. "
-            "Replace them with actual measurements."
+            tr('Default values are simulated data. Replace them with actual measurements.', 'Data bawaan adalah simulasi. Ganti dengan hasil pengukuran sebenarnya.')
         )
 
         contoh = pd.DataFrame({
@@ -341,16 +323,19 @@ elif menu == "🧪 DPPH Analysis":
             ]
         })
 
+        st.download_button(tr("Download input template (CSV)", "Unduh template input (CSV)"), contoh.to_csv(index=False).encode("utf-8-sig"), "DPPH_template.csv", "text/csv")
+
         sumber = st.radio(
-            "Data source",
+            tr('Data source', 'Sumber data'),
             ["Manual Input", "Upload Excel"],
-            horizontal=True
+            horizontal=True,
+            format_func=lambda x: tr(x, {"Manual Input":"Input Manual", "Upload Excel":"Unggah Excel"}[x])
         )
 
         if sumber == "Upload Excel":
 
             upload = st.file_uploader(
-                "Upload research data",
+                tr('Upload research data', 'Unggah data penelitian'),
                 type=["xlsx", "csv"]
             )
 
@@ -361,11 +346,12 @@ elif menu == "🧪 DPPH Analysis":
                     else:
                         contoh = pd.read_excel(upload)
                 except Exception:
-                    st.error("Unable to read file.")
+                    st.error(tr('Unable to read file.', 'File tidak dapat dibaca.'))
                     st.stop()
 
         df = st.data_editor(
             contoh,
+            column_config=labels(contoh),
             num_rows="dynamic",
             use_container_width=True
         )
@@ -379,7 +365,7 @@ elif menu == "🧪 DPPH Analysis":
     ]
 
     if not all(k in df.columns for k in kolom):
-        st.error("Column names must match the template.")
+        st.error(tr('Column names must match the template.', 'Nama kolom harus sesuai template.'))
         st.stop()
 
     df = df[kolom].apply(
@@ -388,15 +374,15 @@ elif menu == "🧪 DPPH Analysis":
     )
 
     if df.empty or df.isna().any().any():
-        st.error("Complete all numerical data.")
+        st.error(tr('Complete all numerical data.', 'Lengkapi seluruh data numerik.'))
         st.stop()
 
     if not np.isfinite(df.to_numpy()).all():
-        st.error("Invalid numerical values.")
+        st.error(tr('Invalid numerical values.', 'Nilai numerik tidak valid.'))
         st.stop()
 
     if (df < 0).any().any():
-        st.error("Negative input values are invalid.")
+        st.error(tr('Negative input values are invalid.', 'Input negatif tidak valid.'))
         st.stop()
 
     df["Mean Absorbance"] = df[
@@ -425,12 +411,14 @@ elif menu == "🧪 DPPH Analysis":
         / kontrol
     ) * 100
 
+    df["SD Inhibition (%)"] = df["SD Absorbance"] / kontrol * 100
+
     x = df["Concentration (ppm)"].to_numpy()
     y = df["Inhibition (%)"].to_numpy()
 
     if len(np.unique(x)) < 3:
         st.warning(
-            "Enter at least three distinct concentrations."
+            tr('Enter at least three distinct concentrations.', 'Masukkan minimal tiga konsentrasi berbeda.')
         )
         st.stop()
 
@@ -459,8 +447,9 @@ elif menu == "🧪 DPPH Analysis":
     )
 
     with tab2:
+        st.caption(tr("Default inputs are simulation examples; replace with actual data before reporting.", "Input bawaan merupakan contoh simulasi; ganti dengan data asli sebelum pelaporan."))
 
-        st.subheader("Research Analytics")
+        st.subheader(tr('Research Analytics', 'Analisis Penelitian'))
 
         a, c, d, e = st.columns(4)
 
@@ -472,29 +461,26 @@ elif menu == "🧪 DPPH Analysis":
         c.metric("R²", f"{r2:.4f}")
 
         d.metric(
-            "Max. Inhibition",
+            tr('Max. Inhibition', 'Inhibisi Maksimum'),
             f"{max(y):.2f}%"
         )
 
         e.metric(
-            "Concentrations",
+            tr('Concentrations', 'Jumlah Konsentrasi'),
             len(np.unique(x))
         )
 
         if not valid:
             st.warning(
-                "IC50 is not reportable from the current "
-                "linear model. Check the concentration "
-                "range, absorbance and 50% response."
+                tr('IC50 is not reportable from the current linear model. Check the concentration range, absorbance and 50% response.', 'IC50 belum layak dilaporkan. Periksa rentang konsentrasi, absorbansi, dan respons 50%.')
             )
 
         if np.isfinite(r2) and r2 < 0.95:
             st.warning(
-                "Review model linearity. A high R² alone "
-                "does not establish model validity."
+                tr('Review model linearity. A high R² alone does not establish model validity.', 'Evaluasi linearitas model. R² tinggi saja tidak menjamin model valid.')
             )
 
-        st.subheader("Dose–Response Curve")
+        st.subheader(tr('Dose–Response Curve', 'Kurva Dosis–Respons'))
 
         xx = np.linspace(min(x), max(x), 200)
 
@@ -504,7 +490,8 @@ elif menu == "🧪 DPPH Analysis":
             x=x,
             y=y,
             mode="markers",
-            name="Experimental Data",
+            error_y=dict(type="data", array=df["SD Inhibition (%)"].to_numpy(), visible=True),
+            name=tr('Experimental Data', 'Data Percobaan'),
             marker=dict(
                 size=12,
                 color="#5EEAD4"
@@ -515,7 +502,7 @@ elif menu == "🧪 DPPH Analysis":
             x=xx,
             y=m*xx+b,
             mode="lines",
-            name="Linear Regression",
+            name=tr('Linear Regression', 'Regresi Linear'),
             line=dict(
                 color="#38BDF8",
                 width=3
@@ -526,7 +513,7 @@ elif menu == "🧪 DPPH Analysis":
             y=50,
             line_dash="dash",
             line_color="#FBBF24",
-            annotation_text="50% Inhibition"
+            annotation_text=tr('50% Inhibition', 'Inhibisi 50%')
         )
 
         if valid:
@@ -541,8 +528,8 @@ elif menu == "🧪 DPPH Analysis":
             template="plotly_dark",
             paper_bgcolor="#132033",
             plot_bgcolor="#132033",
-            xaxis_title="Concentration (ppm)",
-            yaxis_title="Inhibition (%)",
+            xaxis_title=tr('Concentration (ppm)', 'Konsentrasi (ppm)'),
+            yaxis_title=tr('Inhibition (%)', 'Inhibisi (%)'),
             height=500,
             hovermode="closest"
         )
@@ -552,7 +539,7 @@ elif menu == "🧪 DPPH Analysis":
             use_container_width=True
         )
 
-        st.subheader("Regression Equation")
+        st.subheader(tr('Regression Equation', 'Persamaan Regresi'))
 
         st.latex(
             rf"y={m:.4f}x{b:+.4f}"
@@ -562,16 +549,17 @@ elif menu == "🧪 DPPH Analysis":
             r"IC_{50}=\frac{50-b}{m}"
         )
 
-        st.subheader("Processed Data")
+        st.subheader(tr('Processed Data', 'Data Hasil Pengolahan'))
 
         st.dataframe(
             df.round(4),
+            column_config=labels(df),
             use_container_width=True
         )
 
     with tab3:
 
-        st.subheader("Download Research Report")
+        st.subheader(tr('Download Research Report', 'Unduh Laporan Penelitian'))
 
         summary = pd.DataFrame({
             "Parameter": [
@@ -597,7 +585,7 @@ elif menu == "🧪 DPPH Analysis":
         })
 
         st.dataframe(
-            summary,
+            summary.astype(str),
             use_container_width=True
         )
 
@@ -621,14 +609,14 @@ elif menu == "🧪 DPPH Analysis":
             )
 
         st.download_button(
-            "📥 Download Excel Research Report",
+            tr('📥 Download Excel Research Report', '📥 Unduh Laporan Excel'),
             output.getvalue(),
             file_name="ANTIOX_DPPH_Report.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
 
         st.download_button(
-            "📥 Download CSV Data",
+            tr('📥 Download CSV Data', '📥 Unduh Data CSV'),
             df.to_csv(index=False).encode("utf-8-sig"),
             file_name="ANTIOX_DPPH_Data.csv",
             mime="text/csv"
@@ -640,29 +628,22 @@ elif menu == "🧪 DPPH Analysis":
 
 elif menu == "🔬 FRAP Analysis":
 
-    st.markdown("""
-    <div class="hero">
-    <span class="tag">METHOD 02 / FRAP</span>
-    <h1>FRAP Antioxidant Analysis</h1>
-    <p>Ferric Reducing Antioxidant Power</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(tr('\n    <div class="hero">\n    <span class="tag">METHOD 02 / FRAP</span>\n    <h1>FRAP Antioxidant Analysis</h1>\n    <p>Ferric Reducing Antioxidant Power</p>\n    </div>\n    ', '\n    <div class="hero">\n    <span class="tag">METODE 02 / FRAP</span>\n    <h1>Analisis Antioksidan FRAP</h1>\n    <p>Daya Reduksi Besi oleh Antioksidan</p>\n    </div>\n    '), unsafe_allow_html=True)
 
-    st.subheader("Standard Calibration Curve")
+    st.subheader(tr('Standard Calibration Curve', 'Kurva Kalibrasi Standar'))
 
     standar = st.selectbox(
-        "Reference standard",
+        tr('Reference standard', 'Standar pembanding'),
         ["FeSO4", "Trolox", "Ascorbic Acid"]
     )
 
     satuan = st.selectbox(
-        "Concentration unit",
+        tr('Concentration unit', 'Satuan konsentrasi'),
         ["µmol/L", "mg/L", "mmol/L"]
     )
 
     st.caption(
-        "The following calibration values "
-        "are simulated examples."
+        tr('The following calibration values are simulated examples.', 'Nilai kalibrasi berikut merupakan contoh simulasi.')
     )
 
     data = pd.DataFrame({
@@ -676,6 +657,7 @@ elif menu == "🔬 FRAP Analysis":
 
     frap = st.data_editor(
         data,
+        column_config=labels(data),
         num_rows="dynamic",
         use_container_width=True
     )
@@ -690,14 +672,14 @@ elif menu == "🔬 FRAP Analysis":
         or not np.isfinite(frap.to_numpy()).all()
         or (frap < 0).any().any()
     ):
-        st.error("Check calibration data.")
+        st.error(tr('Check calibration data.', 'Periksa data kalibrasi.'))
         st.stop()
 
     x = frap["Concentration"].to_numpy()
     y = frap["Absorbance"].to_numpy()
 
     if len(np.unique(x)) < 3:
-        st.warning("Minimum three standard concentrations.")
+        st.warning(tr('Minimum three standard concentrations.', 'Minimal tiga konsentrasi standar berbeda.'))
         st.stop()
 
     m, b = np.polyfit(x, y, 1)
@@ -709,13 +691,13 @@ elif menu == "🔬 FRAP Analysis":
         if ss_tot > 0 else np.nan
     )
 
-    st.subheader("Sample Measurement")
+    st.subheader(tr('Sample Measurement', 'Pengukuran Sampel'))
 
     c1, c2 = st.columns(2)
 
     with c1:
         sample_abs = st.number_input(
-            "Sample absorbance",
+            tr('Sample absorbance', 'Absorbansi sampel'),
             min_value=0.0,
             value=0.45,
             format="%.4f"
@@ -723,7 +705,7 @@ elif menu == "🔬 FRAP Analysis":
 
     with c2:
         dilution = st.number_input(
-            "Dilution factor",
+            tr('Dilution factor', 'Faktor pengenceran'),
             min_value=1.0,
             value=1.0
         )
@@ -744,21 +726,21 @@ elif menu == "🔬 FRAP Analysis":
     a, c, d = st.columns(3)
 
     a.metric(
-        "Standard Equivalent",
+        tr('Standard Equivalent', 'Ekuivalen Standar'),
         f"{result:.2f}" if valid else "N/A"
     )
 
     c.metric("R²", f"{r2:.4f}")
-    d.metric("Standard", standar)
+    d.metric(tr('Standard', 'Standar'), standar)
 
     if valid:
         st.success(
-            f"Equivalent concentration: "
+            tr("Equivalent concentration: ", "Konsentrasi ekuivalen: ") + 
             f"{result:.2f} {satuan} ({standar})"
         )
     else:
         st.warning(
-            "Sample is outside the valid calibration range."
+            tr('Sample is outside the valid calibration range.', 'Sampel berada di luar rentang kalibrasi yang valid.')
         )
 
     xx = np.linspace(min(x), max(x), 100)
@@ -769,7 +751,7 @@ elif menu == "🔬 FRAP Analysis":
         x=x,
         y=y,
         mode="markers",
-        name="Standard Data",
+        name=tr('Standard Data', 'Data Standar'),
         marker=dict(
             size=12,
             color="#5EEAD4"
@@ -780,7 +762,7 @@ elif menu == "🔬 FRAP Analysis":
         x=xx,
         y=m*xx+b,
         mode="lines",
-        name="Calibration Curve",
+        name=tr('Calibration Curve', 'Kurva Kalibrasi'),
         line=dict(
             color="#38BDF8",
             width=3
@@ -791,8 +773,8 @@ elif menu == "🔬 FRAP Analysis":
         template="plotly_dark",
         paper_bgcolor="#132033",
         plot_bgcolor="#132033",
-        xaxis_title=f"Standard concentration ({satuan})",
-        yaxis_title="Absorbance",
+        xaxis_title=tr("Standard concentration", "Konsentrasi standar") + f" ({satuan})",
+        yaxis_title=tr('Absorbance', 'Absorbansi'),
         height=450
     )
 
@@ -804,10 +786,7 @@ elif menu == "🔬 FRAP Analysis":
     st.latex(r"C=\frac{A-b}{m}\times DF")
 
     st.caption(
-        "The output is an equivalent concentration "
-        "in the selected standard unit. Conversion "
-        "to equivalents per gram requires sample mass "
-        "and extraction volume."
+        tr('The output is an equivalent concentration in the selected standard unit. Conversion to equivalents per gram requires sample mass and extraction volume.', 'Hasil berupa konsentrasi ekuivalen dalam satuan standar terpilih. Konversi ke ekuivalen per gram memerlukan massa sampel dan volume ekstraksi.')
     )
 
 # ==========================================
@@ -816,36 +795,27 @@ elif menu == "🔬 FRAP Analysis":
 
 elif menu == "📚 Methodology":
 
-    st.title("📚 Scientific Methodology")
+    st.title(tr('📚 Scientific Methodology', '📚 Metodologi Ilmiah'))
 
-    st.header("01. DPPH Method")
+    st.header(tr('01. DPPH Method', '01. Metode DPPH'))
 
     st.write(
-        "DPPH evaluates the ability of antioxidants "
-        "to scavenge stable free radicals through "
-        "changes in absorbance."
+        tr('DPPH evaluates the ability of antioxidants to scavenge stable free radicals through changes in absorbance.', 'DPPH mengukur kemampuan antioksidan menangkap radikal bebas stabil melalui perubahan absorbansi.')
     )
 
     st.latex(
         r"\%I=\frac{A_c-(A_s-A_b)}{A_c}\times100"
     )
 
-    st.markdown("""
-    - Ac: Control absorbance
-    - As: Sample absorbance
-    - Ab: Sample blank absorbance
-    - IC50: Concentration producing 50% inhibition
-    """)
+    st.markdown(tr('\n    - Ac: Control absorbance\n    - As: Sample absorbance\n    - Ab: Sample blank absorbance\n    - IC50: Concentration producing 50% inhibition\n    ', '\n    - Ac: Absorbansi kontrol\n    - As: Absorbansi sampel\n    - Ab: Absorbansi blanko sampel\n    - IC50: Konsentrasi yang menghasilkan inhibisi 50%\n    '))
 
     st.latex(r"y=mx+b")
     st.latex(r"IC_{50}=\frac{50-b}{m}")
 
-    st.header("02. FRAP Method")
+    st.header(tr('02. FRAP Method', '02. Metode FRAP'))
 
     st.write(
-        "FRAP evaluates the reducing capacity of "
-        "antioxidants by measuring the reduction "
-        "of ferric to ferrous ions."
+        tr('FRAP evaluates the reducing capacity of antioxidants by measuring the reduction of ferric to ferrous ions.', 'FRAP mengukur kemampuan reduksi antioksidan melalui perubahan ion besi(III) menjadi besi(II).')
     )
 
     st.latex(
@@ -856,7 +826,7 @@ elif menu == "📚 Methodology":
         r"C=\frac{A-b}{m}\times DF"
     )
 
-    st.header("03. Scientific References")
+    st.header(tr('03. Scientific References', '03. Referensi Ilmiah'))
 
     st.markdown("""
     **DPPH**
@@ -877,8 +847,7 @@ elif menu == "📚 Methodology":
     """)
 
     st.warning(
-        "Research results require experimental validation "
-        "and appropriate model selection."
+        tr('Research results require experimental validation and appropriate model selection.', 'Hasil penelitian memerlukan validasi eksperimental dan pemilihan model yang sesuai.')
     )
 
 # ==========================================
@@ -887,43 +856,14 @@ elif menu == "📚 Methodology":
 
 elif menu == "👩‍🔬 About Project":
 
-    st.markdown("""
-    <div class="hero">
-    <span class="tag">RESEARCH & INNOVATION</span>
-    <h1>About ANTIOX LAB</h1>
-    <p>Bridging Chemistry and Digital Technology.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(tr('\n    <div class="hero">\n    <span class="tag">RESEARCH & INNOVATION</span>\n    <h1>About ANTIOX LAB</h1>\n    <p>Bridging Chemistry and Digital Technology.</p>\n    </div>\n    ', '\n    <div class="hero">\n    <span class="tag">PENELITIAN & INOVASI</span>\n    <h1>Tentang ANTIOX LAB</h1>\n    <p>Menghubungkan Kimia dan Teknologi Digital.</p>\n    </div>\n    '), unsafe_allow_html=True)
 
-    st.subheader("Project Developer")
+    st.subheader(tr('Project Developer', 'Pengembang Project'))
 
-    st.markdown("""
-    **Safira Research Project 2026**
-
-    Praktik Logika dan Pemrograman Komputer
-
-    Chemistry and Natural Products Research
-
-    **Technology Stack**
-
-    Python • Streamlit • NumPy • Pandas • Plotly
-
-    **Project Objective**
-
-    Developing a digital platform to simplify
-    antioxidant research calculations, visualization,
-    and scientific data processing.
-    """)
+    st.markdown(tr('\n    **Safira Research Project 2026**\n\n    Praktik Logika dan Pemrograman Komputer\n\n    Chemistry and Natural Products Research\n\n    **Technology Stack**\n\n    Python • Streamlit • NumPy • Pandas • Plotly\n\n    **Project Objective**\n\n    Developing a digital platform to simplify\n    antioxidant research calculations, visualization,\n    and scientific data processing.\n    ', '\n    **Safira Research Project 2026**\n\n    Praktik Logika dan Pemrograman Komputer\n\n    Penelitian Kimia dan Bahan Alam\n\n    **Teknologi yang Digunakan**\n\n    Python • Streamlit • NumPy • Pandas • Plotly\n\n    **Tujuan Project**\n\n    Mengembangkan platform digital untuk memudahkan perhitungan, visualisasi, dan pengolahan data penelitian antioksidan.\n    '))
 
 # ==========================================
 # FOOTER
 # ==========================================
 
-st.markdown("""
-<div class="footer">
-    <strong>ANTIOX LAB</strong><br>
-    Advanced Antioxidant Research Platform<br><br>
-    © 2026 Safira Research Project
-    | Scientific Computing | Version 2.0
-</div>
-""", unsafe_allow_html=True)
+st.markdown(tr('\n<div class="footer">\n    <strong>ANTIOX LAB</strong><br>\n    Advanced Antioxidant Research Platform<br><br>\n    © 2026 Safira Research Project\n    | Scientific Computing | Version 3.0\n</div>\n', '\n<div class="footer">\n    <strong>ANTIOX LAB</strong><br>\n    Platform Penelitian Antioksidan<br><br>\n    © 2026 Safira Research Project\n    | Scientific Computing | Version 3.0\n</div>\n'), unsafe_allow_html=True)
