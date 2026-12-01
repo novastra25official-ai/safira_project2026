@@ -156,6 +156,15 @@ Scientific Research Platform
 """, unsafe_allow_html=True)
 
 st.sidebar.divider()
+bahasa = st.sidebar.selectbox(
+    "🌐 Language / Bahasa",
+    ["English", "Bahasa Indonesia"]
+)
+
+indo = bahasa == "Bahasa Indonesia"
+
+st.sidebar.divider()
+
 
 menu = st.sidebar.radio(
     "RESEARCH WORKSPACE",
